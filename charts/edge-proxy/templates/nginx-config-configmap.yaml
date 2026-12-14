@@ -6,8 +6,16 @@ data:
   default.conf: |
     server {
       listen 80;
+
+      location = /healthz {
+        access_log off;
+        return 200 "ok\n";
+      }
+
       location / {
-        {{ if .Values.fenced }}if ($request_method !~ ^(GET|HEAD)$) { return 503 "writes fenced\n"; }{{ end }}
+        {{- if .Values.fenced }}
+        if ($request_method !~ ^(GET|HEAD)$) { return 503 "writes fenced\n"; }
+        {{- end }}
         proxy_pass http://demo-app.{{ .Values.upstream }}.svc.cluster.local:80;
       }
     }

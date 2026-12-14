@@ -19,8 +19,12 @@ spec:
         ports:
         - containerPort: 80
         readinessProbe:
-          httpGet: {path: /, port: 80}
+          httpGet:
+            path: /healthz
+            port: 80
           periodSeconds: 2
+          timeoutSeconds: 1
+          failureThreshold: 3
         volumeMounts:
         - {name: cfg, mountPath: /cfg}
       volumes:
