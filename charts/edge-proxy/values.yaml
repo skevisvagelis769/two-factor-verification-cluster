@@ -1,0 +1,2 @@
+upstream: primary   # namespace of the site that receives traffic: primary | dr
+fenced: false       # true = reject POST/PUT/DELETE (split-brain fencing)

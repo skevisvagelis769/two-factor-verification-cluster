@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: failover-controller
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {app: failover-controller}
+  template:
+    metadata:
+      labels: {app: failover-controller}
+    spec:
+      serviceAccountName: failover-controller
+      containers:
+      - name: failover-controller
+        image: "{{ .Values.image }}"
+        imagePullPolicy: IfNotPresent
+        command: ["python3", "-u", "/app/controller.py"]
+        env:
+        - name: PRIMARY_HEALTH
+          value: "http://demo-app.{{ .Values.primaryNamespace }}.svc.cluster.local/health"
+        - name: COOLDOWN_MIN
+          value: "{{ .Values.cooldownMin }}"
+        - name: PROBES
+          value: "{{ .Values.probes }}"
+        - name: PROBE_TIMEOUT
+          value: "{{ .Values.probeTimeout }}"
+        - name: PROBE_INTERVAL
+          value: "{{ .Values.probeInterval }}"
+        - name: DR_REPLICAS
+          value: "{{ .Values.drReplicas }}"
+        ports:
+        - containerPort: 9000
+        readinessProbe:
+          tcpSocket: {port: 9000}
+          periodSeconds: 3
+        volumeMounts:
+        - {name: state, mountPath: /data}
+      volumes:
+      - name: state
+        emptyDir: {}

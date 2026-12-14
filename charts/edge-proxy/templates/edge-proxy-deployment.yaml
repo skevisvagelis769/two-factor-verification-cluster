@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-proxy
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: edge-proxy}
+  template:
+    metadata:
+      labels: {app: edge-proxy}
+      annotations:
+        checksum/conf: '{{ include (print $.Template.BasePath "/nginx-config-configmap.yaml") . | sha256sum }}'
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:alpine
+        command: ["sh", "-c", "cp /cfg/default.conf /etc/nginx/conf.d/default.conf && exec nginx -g 'daemon off;'"]
+        ports:
+        - containerPort: 80
+        readinessProbe:
+          httpGet: {path: /, port: 80}
+          periodSeconds: 2
+        volumeMounts:
+        - {name: cfg, mountPath: /cfg}
+      volumes:
+      - name: cfg
+        configMap: {name: edge-proxy-nginx-config}

@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: edge-proxy-nginx-config
+data:
+  default.conf: |
+    server {
+      listen 80;
+      location / {
+        {{ if .Values.fenced }}if ($request_method !~ ^(GET|HEAD)$) { return 503 "writes fenced\n"; }{{ end }}
+        proxy_pass http://demo-app.{{ .Values.upstream }}.svc.cluster.local:80;
+      }
+    }

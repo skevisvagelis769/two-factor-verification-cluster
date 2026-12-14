@@ -1,0 +1,43 @@
+# Lets the controller run `helm upgrade` on the edge-proxy and dr releases.
+# Helm keeps release state in Secrets and manages Deployments/Services/ConfigMaps.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: failover-controller
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: "{{ .Release.Namespace }}-failover-controller"
+rules:
+- apiGroups: ["", "apps"]
+  resources: ["secrets", "configmaps", "services", "pods", "deployments", "replicasets"]
+  verbs: ["*"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: failover-controller
+  namespace: "{{ .Values.edgeNamespace }}"
+subjects:
+- kind: ServiceAccount
+  name: failover-controller
+  namespace: "{{ .Release.Namespace }}"
+roleRef:
+  kind: ClusterRole
+  name: "{{ .Release.Namespace }}-failover-controller"
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: failover-controller
+  namespace: "{{ .Values.drNamespace }}"
+subjects:
+- kind: ServiceAccount
+  name: failover-controller
+  namespace: "{{ .Release.Namespace }}"
+roleRef:
+  kind: ClusterRole
+  name: "{{ .Release.Namespace }}-failover-controller"
+  apiGroup: rbac.authorization.k8s.io

@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-app
+spec:
+  replicas: {{ .Values.replicas }}
+  selector:
+    matchLabels: {app: demo-app}
+  template:
+    metadata:
+      labels: {app: demo-app}
+      annotations:
+        checksum/code: '{{ include (print $.Template.BasePath "/app-code-configmap.yaml") . | sha256sum }}'
+    spec:
+      containers:
+      - name: demo-app
+        image: "{{ .Values.image }}"
+        command: ["python", "-u", "/code/app.py"]
+        env:
+        - name: SITE
+          value: "{{ .Values.site }}"
+        ports:
+        - containerPort: 8080
+        readinessProbe:
+          httpGet: {path: /health, port: 8080}
+          periodSeconds: 2
+        volumeMounts:
+        - {name: code, mountPath: /code}
+      volumes:
+      - name: code
+        configMap: {name: demo-app-code}

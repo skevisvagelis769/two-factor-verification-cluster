@@ -1,0 +1,5 @@
+apiVersion: v2
+name: failover-controller
+description: 2V-AF verification controller (Stage 2 and Stage 3), runs next to the edge proxy
+version: 0.1.0
+appVersion: "1.0"
