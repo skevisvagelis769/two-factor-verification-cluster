@@ -13,11 +13,14 @@ case "${1:-help}" in
   up)
     command -v helm >/dev/null || { echo "helm not found"; exit 1; }
     minikube status >/dev/null 2>&1 || minikube start
-    minikube image build -t twover-controller:1.0 .          # controller image (python + helm + charts)
+    IMAGE="twover-controller:1.2"                 # bump this when controller.py changes
+    eval "$(minikube docker-env)"
+    docker build -t "$IMAGE" . || { echo "image build FAILED"; exit 1; }
+    eval "$(minikube docker-env -u)" 
     helm upgrade --install primary charts/demo-app -n primary --create-namespace --set site=primary --set replicas=1 --wait --timeout 180s
     helm upgrade --install dr      charts/demo-app -n dr      --create-namespace --set site=dr      --set replicas=0 --wait
     helm upgrade --install edge    charts/edge-proxy -n edge  --create-namespace --set upstream=primary --set fenced=false --wait --timeout 180s
-    helm upgrade --install failover-controller charts/failover-controller -n edge --wait --timeout 180s
+    helm upgrade --install failover-controller charts/failover-controller -n edge --set image="$IMAGE" --wait --timeout 60s    
     echo "Cluster ready. Next: ./demo.sh forward" ;;
   forward)
     ./demo.sh unforward

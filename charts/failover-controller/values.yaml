@@ -1,4 +1,4 @@
-image: twover-controller:1.0
+image: twover-controller:1.2
 primaryNamespace: primary   # where the primary demo-app is probed
 drNamespace: dr             # where the DR demo-app is scaled up
 edgeNamespace: edge         # where the edge-proxy release lives
